@@ -285,7 +285,7 @@ h1, h2, h3 { line-height: 1.25; }
 /* 数据条：大号衬线数字 + 竖线分隔，无卡片 */
 .metrics {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   margin-top: var(--sp-8);
   border-top: 1px solid var(--ink);
   border-bottom: 1px solid var(--rule);
@@ -302,8 +302,6 @@ h1, h2, h3 { line-height: 1.25; }
 }
 .metric:nth-child(1) .metric-value { color: var(--c1); }
 .metric:nth-child(2) .metric-value { color: var(--c2); }
-.metric:nth-child(3) .metric-value { color: var(--c3); }
-.metric:nth-child(4) .metric-value { color: var(--c4); }
 .metric-label {
   display: block;
   margin-top: var(--sp-2);
@@ -466,6 +464,11 @@ h1, h2, h3 { line-height: 1.25; }
 .tl-body { color: var(--ink-2); font-size: var(--fs-base); }
 
 .closing p { font-size: var(--fs-lg); color: var(--ink-2); }
+.closing-grid { display: grid; grid-template-columns: 1fr 300px; gap: var(--sp-7); align-items: start; }
+.closing-copy .cat-line { margin-top: var(--sp-5); font-family: var(--font-serif); font-size: var(--fs-xl); color: var(--ink); }
+.cat-figure { margin: 0; padding: var(--sp-2); border: 1px solid var(--rule); background: var(--surface); }
+.cat-figure img { display: block; width: 100%; height: auto; }
+.cat-figure figcaption { margin-top: var(--sp-2); font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .08em; color: var(--ink-3); }
 
 /* ===== 封底 ===== */
 .site-footer { background: var(--inverse-bg); color: var(--inverse-fg); margin-top: var(--sp-7); }
@@ -501,14 +504,14 @@ h1, h2, h3 { line-height: 1.25; }
   .hero-grid, .os-grid { grid-template-columns: 1fr; }
   .hero-grid { gap: var(--sp-6); }
   .metrics { grid-template-columns: repeat(2, 1fr); }
-  .metric:nth-child(3) { border-left: 0; padding-left: 0; border-top: 1px solid var(--rule); }
-  .metric:nth-child(4) { border-top: 1px solid var(--rule); }
   .stack-grid { grid-template-columns: 1fr; }
   .stack-group:nth-child(n) { border-top: 1px solid var(--rule); border-left: 0; padding: var(--sp-5) 0; }
   .stack-group:nth-child(1) { border-top: 0; padding-top: 0; }
   .work-item { grid-template-columns: 3.5rem 1fr; gap: var(--sp-4); }
   .tl-item { grid-template-columns: 1fr; gap: var(--sp-1); }
   .sec-rule { display: none; }
+  .closing-grid { grid-template-columns: 1fr; }
+  .cat-figure { max-width: 320px; }
   .sec-label { margin-left: auto; }
   .hero { padding-block: var(--sp-7) var(--sp-6); }
 }
@@ -529,7 +532,6 @@ h1, h2, h3 { line-height: 1.25; }
       <a href="#stack">技术栈</a>
       <a href="#work">做过的事</a>
       <a href="#opensource">开源</a>
-      <a href="#timeline">经历</a>
     </nav>
     <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换明暗主题">
       <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -554,7 +556,7 @@ h1, h2, h3 { line-height: 1.25; }
         <p class="hero-sub">AI Agent 全栈 · 前端与客户端工程</p>
       </div>
       <div class="hero-right">
-        <p class="hero-lede">4.5 年前端与客户端工程经验，做过控制台、基础服务与桌面客户端。</p>
+        <p class="hero-lede">目前就职于腾讯，做控制台、基础服务与桌面客户端。</p>
         <div class="tag-row" aria-label="技术标签">
           <span class="tag" style="--tone: var(--c1)">React</span>
           <span class="tag" style="--tone: var(--c1)">TypeScript</span>
@@ -574,8 +576,6 @@ h1, h2, h3 { line-height: 1.25; }
     </div>
 
     <div class="metrics">
-      <div class="metric"><span class="metric-value">4.5 年</span><span class="metric-label">前端与客户端工程</span></div>
-      <div class="metric"><span class="metric-value">万级</span><span class="metric-label">课程累计受众</span></div>
       <div class="metric"><span class="metric-value">7 种</span><span class="metric-label">海外版语言</span></div>
       <div class="metric"><span class="metric-value">6+</span><span class="metric-label">海外消息通道</span></div>
     </div>
@@ -587,7 +587,7 @@ h1, h2, h3 { line-height: 1.25; }
       <span class="sec-rule"></span><span class="sec-label">Profile</span>
     </div>
     <div class="about">
-      <p>做过低代码控制台、AI 资源平台与 AI 工具产品：参与 <a class="link" href="https://www.workbuddy.ai/" target="_blank" rel="noopener noreferrer">WorkBuddy</a> 的基础服务建设，以及 QClaw 客户端的功能开发与海外版适配。对外讲过云开发 AI 系列课程（直播与录播），累计受众万级。</p>
+      <p>做过低代码控制台、AI 资源平台与 AI 工具产品：参与 <a class="link" href="https://www.workbuddy.ai/" target="_blank" rel="noopener noreferrer">WorkBuddy</a> 的基础服务建设，以及 QClaw 客户端的功能开发与海外版适配。</p>
     </div>
   </section>
 
@@ -666,7 +666,7 @@ h1, h2, h3 { line-height: 1.25; }
       <article class="os-feature">
         <span class="kicker">Project</span>
         <h3>word-teacher</h3>
-        <p>面向学校学生的英语实践学习平台。学生可与 Agent 英语对话、跟读并获得 AI 评价；教师端做班级、学生管理与学情总结。已在学校投入使用，覆盖学生 2K+。</p>
+        <p>面向学校学生的英语实践学习平台。学生可与 Agent 英语对话、跟读并获得 AI 评价；教师端做班级、学生管理与学情总结。已在学校投入使用。</p>
         <p class="os-foot"><a href="https://github.com/vancece/word-teacher" target="_blank" rel="noopener noreferrer">查看仓库 ↗</a></p>
       </article>
       <div class="os-side">
@@ -681,26 +681,22 @@ h1, h2, h3 { line-height: 1.25; }
     </div>
   </section>
 
-  <section class="section wrap s5" id="timeline">
-    <div class="sec-head">
-      <span class="sec-num">05</span><h2>经历与奖项</h2>
-      <span class="sec-rule"></span><span class="sec-label">Timeline</span>
-    </div>
-    <ul class="timeline">
-      <li class="tl-item"><span class="tl-time">2018 – 2022</span><span class="tl-body">广州大学 软件工程 全日制本科，软件创新班成员</span></li>
-      <li class="tl-item"><span class="tl-time">2022.06 – </span><span class="tl-body">低代码平台 → AI 平台 / AI 工具产品 前端研发</span></li>
-      <li class="tl-item"><span class="tl-time">2025</span><span class="tl-body">年度可持续社会价值奖</span></li>
-      <li class="tl-item"><span class="tl-time">2023 / 2022</span><span class="tl-body">可持续社会价值奖 ×2、微创新奖 ×2</span></li>
-      <li class="tl-item"><span class="tl-time">2021</span><span class="tl-body">微信全国云开发小程序比赛 第三名</span></li>
-    </ul>
-  </section>
 
-  <section class="section wrap s6 closing">
+  <section class="section wrap s5 closing">
     <div class="sec-head">
-      <span class="sec-num">06</span><h2>一点别的</h2>
+      <span class="sec-num">05</span><h2>一点别的 🐾</h2>
       <span class="sec-rule"></span>
     </div>
-    <p>业余做摄影和视频剪辑，也参加公司志愿者协会的公益活动。</p>
+    <div class="closing-grid">
+      <div class="closing-copy">
+        <p>业余做摄影和视频剪辑 🎬，也参加公司志愿者协会的公益活动 🤝。</p>
+        <p class="cat-line">拥有三只小笨猫 🐈</p>
+      </div>
+      <figure class="cat-figure">
+        <img src="cats.jpg" alt="三只小笨猫在沙发上" loading="lazy">
+        <figcaption>三只小笨猫的日常 🐾</figcaption>
+      </figure>
+    </div>
   </section>
 
 </main>
