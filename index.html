@@ -1,167 +1,744 @@
 <!DOCTYPE html>
-<html lang="cn">
+<html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <title>可见权限计算器</title>
-    <script type="text/javascript">
-        let result = 0;
-        window.onload = init;
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="vancece · AI Agent 全栈 / 前端与客户端工程。低代码平台、AI 资源平台、WorkBuddy 基础服务与 QClaw 客户端。">
+<title>vancece · AI Agent 全栈 / 前端与客户端工程</title>
+<script>
+/* 尽早确定主题，避免首屏闪烁 */
+(function () {
+  var key = 'vancece-theme';
+  var saved = null;
+  try { saved = localStorage.getItem(key); } catch (e) {}
+  var sys = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.dataset.theme = saved || sys;
+})();
+</script>
+<style>
+/* ===== Design tokens：组件层只引用变量，不写死主题色 / 字号 ===== */
+:root {
+  color-scheme: light;
 
-        // 初始化
-        function init() {
-            result = 0;
-            document.getElementById('result').value = result;
-        }
-        function myToggle(id) {
-            document.getElementById("tips").innerText = "";
-            if (/.*selected/i.test(document.getElementById(id).className)) {
-                result -= calculate2(parseInt(id) - 1);
-                document.getElementById(id).className = "menu-td";
-            } else {
-                result += calculate2(parseInt(id) - 1);
-                document.getElementById(id).className = "menu-td selected";
-            }
+  --bg: #fbfcfe;
+  --surface: #ffffff;
+  --surface-2: #f3f5f9;
+  --border: #e4e8f0;
+  --border-strong: #d2d9e6;
+  --text: #1a2030;
+  --text-2: #4f5a70;
+  --text-3: #7e889c;
+  --accent: #2f5fe0;
+  --accent-strong: #1e47b8;
+  --accent-soft: #eaf0ff;
+  --accent-line: #c9d8ff;
+  --on-accent: #ffffff;
+  --shadow-color: color-mix(in srgb, var(--text) 10%, transparent);
+  --shadow-1: 0 1px 2px var(--shadow-color);
+  --shadow-2: 0 12px 32px color-mix(in srgb, var(--text) 8%, transparent);
+  --glow: color-mix(in srgb, var(--accent) 12%, transparent);
 
-            console.log(result);
-            document.getElementById('result').value = result;
-        }
+  --fs-xs: .75rem;
+  --fs-sm: .8125rem;
+  --fs-base: .9375rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.125rem;
+  --fs-xl: 1.375rem;
+  --fs-2xl: 1.75rem;
+  --fs-hero: clamp(2.1rem, 5vw, 3.4rem);
 
-        // 计算二的几次方
-        function calculate2(num) {
-            num = parseInt(num);
-            if (num === 0) {
-                return 1;
-            }
-            --num;
+  --sp-1: .25rem;
+  --sp-2: .5rem;
+  --sp-3: .75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.5rem;
+  --sp-6: 2rem;
+  --sp-7: 3rem;
+  --sp-8: 4.5rem;
 
-            return 2 << num;
-        }
+  --r-sm: 8px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-pill: 999px;
 
-        // 计算结果
-        function copyResult() {
-            document.getElementById('result').select();
-            document.execCommand("copy");
-            document.getElementById("tips").innerText = "复制成功！";
-        }
-    </script>
-    <style>
-        body {
-            padding: 0;
-            margin: 0;
-        }
+  --wrap: 1040px;
+  --dur: 220ms;
+  --ease: cubic-bezier(.2, .7, .3, 1);
+}
 
-        header {
-            padding: 10px 10px;
-            text-align: left;
-            background-color: #125edb;
-            color: white;
-            font-size: 17px;
-            letter-spacing: 1px;
-            font-weight: bold;
-        }
+:root[data-theme="dark"] {
+  color-scheme: dark;
 
-        .contain {
-            width: 100%;
-            max-width: 800px;
-            margin: 0 auto;
-        }
+  --bg: #0e1118;
+  --surface: #161b26;
+  --surface-2: #1c2230;
+  --border: #262d3d;
+  --border-strong: #354057;
+  --text: #eef1f8;
+  --text-2: #aab3c7;
+  --text-3: #7e889d;
+  --accent: #8aa8ff;
+  --accent-strong: #a9c0ff;
+  --accent-soft: #1b2640;
+  --accent-line: #33477a;
+  --on-accent: #0e1118;
+  --shadow-color: color-mix(in srgb, #000 50%, transparent);
+  --shadow-1: 0 1px 2px var(--shadow-color);
+  --shadow-2: 0 12px 32px color-mix(in srgb, #000 35%, transparent);
+  --glow: color-mix(in srgb, var(--accent) 14%, transparent);
+}
 
-        .menu-table {
-            width: 100%;
-            display: table;
-            border-spacing: 10px;
-        }
+/* ===== Base ===== */
+*, *::before, *::after { box-sizing: border-box; }
 
-        .menu-row {
-            margin: 20px;
-            display: table-row;
-            border: 1px solid #dfdfdf;
-        }
+html { scroll-behavior: smooth; }
 
-        .menu-td {
-            text-align: center;
-            width: 33.33%;
-            display: table-cell;
-            padding: 40px 0;
-            border: 1px solid #dfdfdf;
-            cursor: pointer;
-            transition: all 100ms;
-            border-radius: 10px;
-        }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+               "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+  font-size: var(--fs-base);
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
 
-        .menu-td:hover {
-            border: 1px solid #125edb;
-        }
+a { color: inherit; text-decoration: none; }
+a:focus-visible, button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: var(--r-sm);
+}
 
-        .menu-td::selection {
-            background: none;
-        }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { line-height: 1.3; font-weight: 650; }
 
-        .selected {
-            background-color: #125edb;
-            color: white;
-        }
+::selection { background: var(--accent-soft); color: var(--text); }
 
-        #result {
-            border: 1px solid #dfdfdf;
-            padding: 5px 10px;
-            color: grey;
-            border-radius: 5px;
-        }
+/* ===== 公共组件 ===== */
+.wrap {
+  width: 100%;
+  max-width: var(--wrap);
+  margin-inline: auto;
+  padding-inline: var(--sp-5);
+}
 
-        .copy-result {
-            background-color: #125edb;
-            border-radius: 5px;
-            padding: 5px 10px;
-            color: white;
-            box-shadow: none;
-        }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-1);
+  transition: transform var(--dur) var(--ease),
+              border-color var(--dur) var(--ease),
+              box-shadow var(--dur) var(--ease);
+}
 
-        #tips {
-            display: inline-block;
-            padding: 0 20px;
-            color: green;
-            font-size: 16px;
-        }
-    </style>
+.card:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent-line);
+  box-shadow: var(--shadow-2);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--sp-1) var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  line-height: 1.8;
+  white-space: nowrap;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-5);
+  border: 1px solid transparent;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform var(--dur) var(--ease),
+              background-color var(--dur) var(--ease),
+              border-color var(--dur) var(--ease);
+}
+
+.btn:hover { transform: translateY(-2px); }
+.btn-primary { background: var(--accent); color: var(--on-accent); }
+.btn-primary:hover { background: var(--accent-strong); }
+.btn-ghost { background: var(--surface); border-color: var(--border-strong); color: var(--text); }
+.btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+.link {
+  color: var(--accent);
+  border-bottom: 1px solid var(--accent-line);
+  transition: border-color var(--dur) var(--ease);
+}
+.link:hover { border-color: var(--accent); }
+
+.prose {
+  color: var(--text-2);
+  font-size: var(--fs-md);
+  line-height: 1.9;
+}
+
+.muted { color: var(--text-3); }
+
+/* ===== Header ===== */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter: saturate(160%) blur(14px);
+  -webkit-backdrop-filter: saturate(160%) blur(14px);
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-5);
+  min-height: 60px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-md);
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--r-sm);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+}
+
+.site-nav {
+  display: flex;
+  gap: var(--sp-5);
+  margin-left: auto;
+  font-size: var(--fs-sm);
+  color: var(--text-3);
+}
+
+.site-nav a { transition: color var(--dur) var(--ease); }
+.site-nav a:hover, .site-nav a.is-active { color: var(--accent); }
+
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--text-2);
+  cursor: pointer;
+  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+.theme-toggle:hover { color: var(--accent); border-color: var(--accent-line); }
+.theme-toggle svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.theme-toggle .icon-sun { display: none; }
+:root[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+:root[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+
+/* ===== Hero ===== */
+.hero {
+  position: relative;
+  isolation: isolate;
+  padding-block: var(--sp-8) var(--sp-7);
+  overflow: hidden;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(58% 62% at 12% 0%, var(--glow), transparent 72%);
+  pointer-events: none;
+}
+
+.eyebrow {
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.hero h1 {
+  margin-top: var(--sp-4);
+  font-size: var(--fs-hero);
+  letter-spacing: -.02em;
+}
+
+.hero h1 .soft { color: var(--text-3); }
+
+.hero-lede {
+  max-width: 46ch;
+  margin-top: var(--sp-4);
+  color: var(--text-2);
+  font-size: var(--fs-lg);
+}
+
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-top: var(--sp-5);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  margin-top: var(--sp-6);
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--sp-3);
+  margin-top: var(--sp-7);
+}
+
+.metric {
+  padding: var(--sp-4) var(--sp-5);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+}
+
+.metric-value {
+  display: block;
+  font-size: var(--fs-2xl);
+  font-weight: 700;
+  letter-spacing: -.02em;
+  color: var(--text);
+}
+
+.metric-label {
+  display: block;
+  margin-top: var(--sp-1);
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+
+/* ===== Sections ===== */
+.section { padding-block: var(--sp-7); scroll-margin-top: 76px; }
+.section + .section { border-top: 1px solid var(--border); }
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-5);
+}
+
+.section-index {
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: .12em;
+  font-variant-numeric: tabular-nums;
+}
+
+.section-head h2 { font-size: var(--fs-xl); }
+
+.section-note { margin-left: auto; color: var(--text-3); font-size: var(--fs-xs); }
+
+.about-grid { display: grid; gap: var(--sp-4); max-width: 78ch; }
+
+.stack-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-3);
+}
+
+.stack-group { padding: var(--sp-5); }
+.stack-title {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-4);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--text);
+}
+.stack-title::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: var(--r-pill);
+  background: var(--accent);
+}
+.stack-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+
+.work-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-3);
+}
+
+.work-card { padding: var(--sp-5); }
+.work-card h3 { font-size: var(--fs-md); }
+.work-card p { margin-top: var(--sp-3); color: var(--text-2); font-size: var(--fs-sm); line-height: 1.85; }
+
+.work-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-3);
+}
+.work-badge {
+  display: inline-flex;
+  padding: 2px var(--sp-2);
+  border: 1px solid var(--accent-line);
+  border-radius: var(--r-sm);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+.work-no { color: var(--text-3); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+
+/* ===== Open source ===== */
+.os-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: var(--sp-3); }
+.os-card { padding: var(--sp-5); }
+.os-card h3 { font-size: var(--fs-lg); }
+.os-card p { margin-top: var(--sp-3); color: var(--text-2); font-size: var(--fs-sm); line-height: 1.85; }
+.os-tag {
+  display: inline-block;
+  margin-bottom: var(--sp-3);
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: .1em;
+}
+.os-foot { margin-top: var(--sp-4); font-size: var(--fs-sm); font-weight: 600; }
+.contrib-list { margin: 0; padding: 0; list-style: none; }
+.contrib-list li {
+  padding-block: var(--sp-3);
+  border-bottom: 1px solid var(--border);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+.contrib-list li:first-child { padding-top: 0; }
+.contrib-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+.contrib-list b { color: var(--text); font-weight: 650; }
+
+/* ===== Timeline ===== */
+.timeline {
+  margin: 0;
+  padding: 0 0 0 var(--sp-5);
+  list-style: none;
+  border-left: 1px solid var(--border);
+}
+.timeline li { position: relative; padding-bottom: var(--sp-5); }
+.timeline li:last-child { padding-bottom: 0; }
+.timeline li::before {
+  content: "";
+  position: absolute;
+  left: calc(-1 * var(--sp-5) - 5px);
+  top: .55em;
+  width: 9px;
+  height: 9px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  border: 2px solid var(--accent);
+}
+.tl-time {
+  display: block;
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.tl-body { display: block; margin-top: var(--sp-1); color: var(--text-2); font-size: var(--fs-sm); }
+
+/* ===== Footer ===== */
+.site-footer {
+  margin-top: var(--sp-7);
+  border-top: 1px solid var(--border);
+  padding-block: var(--sp-5);
+}
+.footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-4);
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+.footer-links { display: flex; gap: var(--sp-4); margin-left: auto; }
+.footer-links a:hover { color: var(--accent); }
+
+/* ===== Reveal ===== */
+.js-reveal .reveal { opacity: 0; transform: translateY(14px); }
+.js-reveal .reveal.is-visible {
+  opacity: 1;
+  transform: none;
+  transition: opacity 520ms var(--ease), transform 520ms var(--ease);
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 760px) {
+  .site-nav { display: none; }
+  .theme-toggle { margin-left: auto; }
+  .metrics, .stack-grid, .work-grid, .os-grid { grid-template-columns: 1fr; }
+  .metrics { grid-template-columns: repeat(2, 1fr); }
+  .section-note { display: none; }
+  .hero { padding-block: var(--sp-7) var(--sp-6); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  .js-reveal .reveal { opacity: 1; transform: none; }
+}
+</style>
 </head>
 <body>
-<!--顶部标题栏-->
-<header>可见权限计算器</header>
-<div class="contain">
-    <div class="select-menu">
-        <p class="title">分类选择</p>
-        <div class="menu-table">
-            <div class="menu-row">
-                <div class="menu-td" id="1" onclick="myToggle('1')">云产品</div>
-                <div class="menu-td" id="2" onclick="myToggle('2')">广告</div>
-                <div class="menu-td" id="3" onclick="myToggle('3')">内容</div>
-            </div>
-            <div class="menu-row">
-                <div class="menu-td" id="4" onclick="myToggle('4')">生态</div>
-                <div class="menu-td" id="5" onclick="myToggle('5')">芯片</div>
-                <div class="menu-td" id="6" onclick="myToggle('6')">销售</div>
-            </div>
-            <div class="menu-row">
-                <div class="menu-td" id="7" onclick="myToggle('7')">金融</div>
-                <div class="menu-td" id="8" onclick="myToggle('8')">教育</div>
-                <div class="menu-td" id="9" onclick="myToggle('9')">医疗</div>
-            </div>
-            <div class="menu-row">
-                <div class="menu-td" id="10" onclick="myToggle('10')">新零售</div>
-                <div class="menu-td" id="11" onclick="myToggle('11')">S线</div>
-                <div class="menu-td" id="12" onclick="myToggle('12')">领军人</div>
-            </div>
-            <div class="menu-row">
-                <div class="menu-td" id="13" onclick="myToggle('13')">解决方案</div>
-                <div class="menu-td" id="14" onclick="myToggle('14')">碳中和</div>
-                <div class="menu-td" id="15" onclick="myToggle('15')">安全</div>
-            </div>
-        </div>
-        <label>计算结果：<input id="result" value="0"></label>
-        <button class="copy-result" onclick="copyResult()">复制</button>
-        <p id="tips"></p>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="#top"><span class="brand-mark">V</span>vancece</a>
+    <nav class="site-nav" aria-label="页面导航">
+      <a href="#about">关于</a>
+      <a href="#stack">技术栈</a>
+      <a href="#work">做过的事</a>
+      <a href="#opensource">开源</a>
+      <a href="#timeline">经历</a>
+    </nav>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换明暗主题">
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero wrap">
+    <p class="eyebrow">AI Agent 全栈 · 前端与客户端工程</p>
+    <h1>做平台，<span class="soft">也做用户能直接打开的产品。</span></h1>
+    <p class="hero-lede">覆盖平台能力与客户端体验的完整交付链路。</p>
+
+    <div class="tag-row" aria-label="技术标签">
+      <span class="chip">React</span><span class="chip">TypeScript</span>
+      <span class="chip">Vite</span><span class="chip">Electron</span>
+      <span class="chip">Go</span><span class="chip">Node.js</span>
+      <span class="chip">AI Agent</span><span class="chip">MCP</span><span class="chip">RAG</span>
     </div>
-</div>
+
+    <div class="actions">
+      <a class="btn btn-primary" href="https://github.com/vancece" target="_blank" rel="noopener noreferrer">GitHub 主页 <span aria-hidden="true">↗</span></a>
+      <a class="btn btn-ghost" href="#opensource">开源项目 <span aria-hidden="true">↓</span></a>
+    </div>
+
+    <div class="metrics">
+      <div class="metric reveal"><span class="metric-value">4.5 年</span><span class="metric-label">前端与客户端工程</span></div>
+      <div class="metric reveal"><span class="metric-value">万级</span><span class="metric-label">课程累计受众</span></div>
+      <div class="metric reveal"><span class="metric-value">7 种</span><span class="metric-label">海外版语言</span></div>
+      <div class="metric reveal"><span class="metric-value">6+</span><span class="metric-label">海外消息通道</span></div>
+    </div>
+  </section>
+
+  <section class="section wrap" id="about">
+    <div class="section-head">
+      <span class="section-index">01</span>
+      <h2>关于我</h2>
+      <span class="section-note">Profile</span>
+    </div>
+    <div class="about-grid">
+      <p class="prose reveal">4.5 年前端与客户端工程经验，主线是低代码平台、AI 资源平台与 AI 工具产品：参与 <a class="link" href="https://www.workbuddy.ai/" target="_blank" rel="noopener noreferrer">WorkBuddy</a> 的基础服务建设，以及 QClaw 客户端的功能开发与海外版适配。对外讲过云开发 AI 系列课程（直播与录播），累计受众万级。</p>
+      <p class="prose muted reveal">做事偏交付：需求、实现、测试、上线自己跟完，出了问题补日志和回归。</p>
+    </div>
+  </section>
+
+  <section class="section wrap" id="stack">
+    <div class="section-head">
+      <span class="section-index">02</span>
+      <h2>技术栈</h2>
+      <span class="section-note">Stack</span>
+    </div>
+    <div class="stack-grid">
+      <div class="card stack-group reveal">
+        <h3 class="stack-title">前端 / 客户端</h3>
+        <div class="stack-chips"><span class="chip">React</span><span class="chip">TypeScript</span><span class="chip">Vite</span><span class="chip">Electron</span><span class="chip">微信小程序</span></div>
+      </div>
+      <div class="card stack-group reveal">
+        <h3 class="stack-title">服务端</h3>
+        <div class="stack-chips"><span class="chip">Go</span><span class="chip">Node.js</span><span class="chip">域名 / 登录 / 发布接口</span></div>
+      </div>
+      <div class="card stack-group reveal">
+        <h3 class="stack-title">AI / LLM</h3>
+        <div class="stack-chips"><span class="chip">AI Agent</span><span class="chip">MCP</span><span class="chip">RAG</span><span class="chip">Skills</span></div>
+      </div>
+      <div class="card stack-group reveal">
+        <h3 class="stack-title">工程化</h3>
+        <div class="stack-chips"><span class="chip">Jest</span><span class="chip">Vitest</span><span class="chip">国际化</span><span class="chip">灰度与发布链路</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap" id="work">
+    <div class="section-head">
+      <span class="section-index">03</span>
+      <h2>做过的事</h2>
+      <span class="section-note">Selected work</span>
+    </div>
+    <div class="work-grid">
+      <article class="card work-card reveal">
+        <div class="work-meta"><span class="work-badge">平台</span><span class="work-no">01 / 04</span></div>
+        <h3>AI 资源平台</h3>
+        <p>从零搭建 Agent、MCP、知识库与大模型的管理页；Agent 可挂载 MCP 与知识库，知识库支持文档上传与解析状态跟踪；控制台嵌入微信开发者工具，处理登录降级与主题适配。</p>
+      </article>
+      <article class="card work-card reveal">
+        <div class="work-meta"><span class="work-badge">控制台</span><span class="work-no">02 / 04</span></div>
+        <h3>低代码控制台</h3>
+        <p>编辑器布局模式、数据筛选表达式与 Babel 解析；重构应用发布流程、发布检查、组件属性栏与样式编辑；补齐云函数在线编辑与调试、云托管开通状态与调用鉴权。</p>
+      </article>
+      <article class="card work-card reveal">
+        <div class="work-meta"><span class="work-badge">基础服务</span><span class="work-no">03 / 04</span></div>
+        <h3>WorkBuddy · 基础服务链路</h3>
+        <p>补齐应用域名、微信登录、小程序发布三段能力：域名校验、配额与状态流转、存量数据自愈；打通网页扫码与小程序登录，处理环境差异与 SDK 适配；解决小程序包体限制、TypeScript 编译与云资源用量统计。发布、绑定、登录链路补了终态日志与指标。</p>
+      </article>
+      <article class="card work-card reveal">
+        <div class="work-meta"><span class="work-badge">客户端 &amp; i18n</span><span class="work-no">04 / 04</span></div>
+        <h3>QClaw · 客户端与国际化</h3>
+        <p>客户端功能开发与海外版从 0 到 1：Skill 动态分发、灵感广场推荐与埋点、工具调用展示、自定义模型切换、应用更新；国际化提取千级词条并落地 7 种语言，接入 6+ 海外消息通道；复杂网络环境下的代理切换与连通性诊断。</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section wrap" id="opensource">
+    <div class="section-head">
+      <span class="section-index">04</span>
+      <h2>开源</h2>
+      <span class="section-note">Open source</span>
+    </div>
+    <div class="os-grid">
+      <article class="card os-card reveal">
+        <span class="os-tag">PROJECT</span>
+        <h3>word-teacher</h3>
+        <p>面向学校学生的英语实践学习平台。学生可与 Agent 英语对话、跟读并获得 AI 评价；教师端做班级、学生管理与学情总结。已在实际学校投入使用，覆盖学生 2K+。</p>
+        <p class="os-foot"><a class="link" href="https://github.com/vancece/word-teacher" target="_blank" rel="noopener noreferrer">查看仓库 ↗</a></p>
+      </article>
+      <article class="card os-card reveal">
+        <span class="os-tag">CONTRIBUTION</span>
+        <h3>社区贡献</h3>
+        <ul class="contrib-list">
+          <li><b>OpenClaw</b> · 文档一致性修复</li>
+          <li><b>TDesign</b> · 单元测试补充</li>
+          <li><b>i18n-cli</b> · i18n 标签包裹逻辑修复</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section class="section wrap" id="timeline">
+    <div class="section-head">
+      <span class="section-index">05</span>
+      <h2>经历与奖项</h2>
+      <span class="section-note">Timeline</span>
+    </div>
+    <ul class="timeline">
+      <li class="reveal"><span class="tl-time">2018 – 2022</span><span class="tl-body">广州大学 软件工程 全日制本科，软件创新班成员</span></li>
+      <li class="reveal"><span class="tl-time">2022.06 – </span><span class="tl-body">低代码平台 → AI 平台 / AI 工具产品 前端研发</span></li>
+      <li class="reveal"><span class="tl-time">2025</span><span class="tl-body">年度可持续社会价值奖</span></li>
+      <li class="reveal"><span class="tl-time">2023 / 2022</span><span class="tl-body">可持续社会价值奖 ×2、微创新奖 ×2</span></li>
+      <li class="reveal"><span class="tl-time">2021</span><span class="tl-body">微信全国云开发小程序比赛 第三名</span></li>
+    </ul>
+  </section>
+
+  <section class="section wrap">
+    <div class="section-head"><span class="section-index">06</span><h2>一点别的</h2></div>
+    <p class="prose reveal">业余做摄影和视频剪辑，也参加公司志愿者协会的公益活动。</p>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>© 2026 vancece</span>
+    <div class="footer-links">
+      <a href="https://github.com/vancece" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://github.com/vancece/word-teacher" target="_blank" rel="noopener noreferrer">word-teacher</a>
+      <a href="#top">回到顶部 ↑</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var btn = document.getElementById('theme-toggle');
+  var key = 'vancece-theme';
+  var manual = false;
+  try { manual = !!localStorage.getItem(key); } catch (e) {}
+
+  function sync() {
+    var dark = root.dataset.theme === 'dark';
+    btn.setAttribute('aria-label', dark ? '切换到浅色主题' : '切换到深色主题');
+    btn.setAttribute('aria-pressed', String(dark));
+  }
+
+  btn.addEventListener('click', function () {
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    manual = true;
+    try { localStorage.setItem(key, root.dataset.theme); } catch (e) {}
+    sync();
+  });
+
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (e) {
+    if (!manual) { root.dataset.theme = e.matches ? 'dark' : 'light'; sync(); }
+  });
+  sync();
+
+  /* 进入视口淡入 + 导航高亮；reduced-motion 下直接跳过 */
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+  document.documentElement.classList.add('js-reveal');
+
+  var revealObserver = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.reveal').forEach(function (el) { revealObserver.observe(el); });
+
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('.site-nav a'));
+  var navObserver = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      navLinks.forEach(function (a) {
+        a.classList.toggle('is-active', a.getAttribute('href') === '#' + entry.target.id);
+      });
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section[id]').forEach(function (el) { navObserver.observe(el); });
+})();
+</script>
 </body>
 </html>
